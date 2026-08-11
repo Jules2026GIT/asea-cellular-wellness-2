@@ -25,6 +25,15 @@ const assets = {
   renu28: "/manus-storage/renu28brochureusen_1f216f06.png",
   renuAdvanced: "/manus-storage/renuadvancedhydratingcreamus_ab081f5f.png",
   radiance: "/manus-storage/redox-radiance-set-8-graphics_1080x1080_94077f39.png",
+  brandLogo: "/manus-storage/BeyondNutritionPurpleName_e9a23984.png",
+  redoxFocus: "/manus-storage/ars-graphic-7_1080x1920_6f3bc84f.png",
+  biome: "/manus-storage/biome_950a9d14.png",
+  renu28Cutout: "/manus-storage/renu28-studiousgbl-foroncolor_13ebd75d.png",
+  recoveryProof: "/manus-storage/redoxgoldcomparisonshareable_69932f28.png",
+  energy: "/manus-storage/energy_energyfeatures_carouselimage5_24d994de.png",
+  mind: "/manus-storage/mind_mind_productonwhite_shopimage_2fbb142d.png",
+  mood: "/manus-storage/mood_mood_productonwhite_shopimage_4593a183.png",
+  radianceProduct: "/manus-storage/radiance_radiance_productonwhite_shopimage_5832cf1c.png",
 };
 
 const performance = [
@@ -33,24 +42,28 @@ const performance = [
     line: "Drink to move",
     note: "Smooth, sustained fuel for your workout, workday, and everything after.",
     tone: "energy",
+    productImage: assets.energy,
   },
   {
     name: "MIND",
     line: "Drink to think",
     note: "A targeted blend for clarity, concentration, and cognitive support.",
     tone: "mind",
+    productImage: assets.mind,
   },
   {
     name: "MOOD",
     line: "Drink to feel",
     note: "Adaptogenic support for a centered, more resilient everyday rhythm.",
     tone: "mood",
+    productImage: assets.mood,
   },
   {
     name: "RADIANCE",
     line: "Drink to shine",
     note: "Plant-based collagen support for your skin, hair, and nails.",
     tone: "radiance",
+    productImage: assets.radianceProduct,
   },
 ];
 
@@ -91,12 +104,16 @@ export default function Home() {
   return (
     <div className="site-shell">
       <header className={`site-nav ${scrolled ? "site-nav--scrolled" : ""}`}>
-        <a className="brand" href="#top" aria-label="ASEA cellular wellness home" onClick={closeMenu}>
-          <SignalMark inverse={!scrolled} />
-          <span className="brand-name">ASEA</span>
-          <span className="brand-divider" />
-          <span className="brand-byline">BEYOND NUTRITION</span>
-        </a>
+        <div className="nav-brand-stack">
+          <a className="asea-brand" href="#top" aria-label="ASEA cellular wellness home" onClick={closeMenu}>
+            <SignalMark inverse={!scrolled} />
+            <span><strong>ASEA</strong><small>Cellular wellness</small></span>
+          </a>
+          <span className="nav-brand-separator" aria-hidden="true" />
+          <a className="brand brand--official" href="#top" aria-label="Beyond Nutrition with Julie Hansen home" onClick={closeMenu}>
+            <img className="brand-logo" src={assets.brandLogo} alt="Beyond Nutrition with Julie Hansen" />
+          </a>
+        </div>
 
         <nav className={`nav-links ${menuOpen ? "nav-links--open" : ""}`} aria-label="Primary navigation">
           <a href="#science" onClick={closeMenu}>The Science</a>
@@ -215,13 +232,14 @@ export default function Home() {
             <div className="foundation-product">
               <div className="foundation-orbit foundation-orbit--a" />
               <div className="foundation-orbit foundation-orbit--b" />
-              <img src={assets.redox} alt="ASEA Redox Cell Signaling Supplement product information graphic" />
+              <img src={assets.redoxFocus} alt="ASEA Redox Cell Signaling Supplement" />
               <p className="product-caption">A daily signal for the system that powers every other system.</p>
             </div>
           </div>
         </section>
 
         <section id="ecosystem" className="ecosystem-section section-pad">
+          <div className="section-current section-current--ecosystem" aria-hidden="true" />
           <div className="content-wrap">
             <div className="section-heading section-heading--split">
               <div>
@@ -259,7 +277,7 @@ export default function Home() {
                   <p>A revitalizing redox gel designed to support smoother, hydrated, healthy-looking skin.</p>
                   <a href="#skin">Discover RENU28 <MoveUpRight size={16} /></a>
                 </div>
-                <div className="tile-image"><img src={assets.renu28} alt="RENU28 Revitalizing Redox Gel" /></div>
+                <div className="tile-image"><img src={assets.renu28Cutout} alt="RENU28 Revitalizing Redox Gel" /></div>
               </article>
             </div>
           </div>
@@ -279,6 +297,7 @@ export default function Home() {
               <li><span>03</span> A premium ritual for recovery, freedom, and forward motion.</li>
             </ul>
             <div className="recovery-product-shot"><img src={assets.goldTube} alt="REDOXGold Massage and Soothing Gel tube" /></div>
+            <img className="recovery-proof" src={assets.recoveryProof} alt="REDOXGold and RENU28 targeted care comparison" />
           </div>
         </section>
 
@@ -311,6 +330,7 @@ export default function Home() {
         </section>
 
         <section id="performance" className="performance-section">
+          <div className="section-current section-current--performance" aria-hidden="true" />
           <div className="content-wrap">
             <div className="performance-heading">
               <Eyebrow light>Daily performance / 06</Eyebrow>
@@ -318,7 +338,7 @@ export default function Home() {
                 <h2>Move. Think.<br /><em>Feel. Shine.</em></h2>
                 <p>Four targeted botanical beverage blends. One smarter way to meet the moment.</p>
               </div>
-              <img className="radiance-pack" src={assets.radiance} alt="ASEA REDOX Radiance plant-based collagen support" />
+              <img className="radiance-pack" src={assets.radianceProduct} alt="ASEA Performance Radiance plant-based collagen support" />
             </div>
             <div className="performance-grid">
               {performance.map((item) => (
@@ -328,6 +348,7 @@ export default function Home() {
                   <h3>{item.name}</h3>
                   <span className="performance-rule" />
                   <small>{item.note}</small>
+                  <img className="performance-pack" src={item.productImage} alt={`ASEA Performance ${item.name}`} />
                   <ArrowRight className="performance-arrow" size={20} />
                 </article>
               ))}
@@ -337,11 +358,13 @@ export default function Home() {
         </section>
 
         <section id="via" className="via-section section-pad">
+          <div className="section-current section-current--via" aria-hidden="true" />
           <div className="content-wrap via-grid">
             <div className="via-heading">
               <Eyebrow>Foundational nutrition / 07</Eyebrow>
               <h2>Give your cells<br />the <em>building blocks.</em></h2>
               <p>The ASEA VIA™ line brings together thoughtfully selected nutrients to complement the cellular foundation created by ASEA Redox.</p>
+              <div className="via-product-shot"><img src={assets.biome} alt="ASEA VIA Biome probiotic and prebiotic supplement" /></div>
             </div>
             <div className="via-list">
               {via.map(([name, description, index]) => (
@@ -368,12 +391,16 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="content-wrap footer-top">
-          <a className="brand brand--footer" href="#top">
-            <SignalMark inverse />
-            <span className="brand-name">ASEA</span>
-            <span className="brand-divider" />
-            <span className="brand-byline">BEYOND NUTRITION</span>
-          </a>
+          <div className="footer-brand-stack">
+            <a className="asea-brand asea-brand--footer" href="#top">
+              <SignalMark inverse />
+              <span><strong>ASEA</strong><small>Cellular wellness</small></span>
+            </a>
+            <span className="nav-brand-separator" aria-hidden="true" />
+            <a className="brand brand--official brand--footer" href="#top">
+              <img className="brand-logo" src={assets.brandLogo} alt="Beyond Nutrition with Julie Hansen" />
+            </a>
+          </div>
           <p>Cellular wellness, made personal.</p>
           <a className="footer-back" href="#top">Back to top <ArrowRight size={15} /></a>
         </div>
