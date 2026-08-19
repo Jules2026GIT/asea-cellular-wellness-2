@@ -1,5 +1,13 @@
 # Asset Refresh Checklist
 
+## GitHub Export
+
+- [x] Check whether a GitHub account is connected for project export.
+- [ ] Create the public repository `ASEA Cellular Wellness #2` and export the current project.
+- [ ] Confirm the GitHub repository URL.
+
+## Asset Refresh Checklist
+
 - [x] Upload the newly supplied official product and campaign images as persistent website assets.
 - [x] Upload and integrate the official Beyond Nutrition with Julie Hansen logo.
 - [x] Replace the square header and footer logo with the simplified horizontal Beyond Nutrition with Julie Hansen mark.
