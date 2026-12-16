@@ -222,7 +222,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         <button type="button" className="button button--signal" onClick={onStart}>
           Start the quiz <ArrowRight size={18} />
         </button>
-        <p className="quiz-meta">24 questions · about 4 minutes · instant results</p>
+        <p className="quiz-meta">{questions.length} questions · about 6 minutes · instant results</p>
       </div>
       <div className="quiz-intro-parts">
         <div>

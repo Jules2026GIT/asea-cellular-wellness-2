@@ -193,6 +193,30 @@ export const questions: Question[] = [
     ),
   },
   {
+    id: "air-3",
+    part: "load",
+    category: "air",
+    prompt: "How much time do you spend in traffic, pumping gas, or near busy roads?",
+    options: freq(
+      "Almost none",
+      "An hour or two a week",
+      "Most days, for a short while",
+      "Hours every day",
+    ),
+  },
+  {
+    id: "air-4",
+    part: "load",
+    category: "air",
+    prompt: "How often are you around smoke: cigarettes, vaping, wildfire smoke, or wood fires?",
+    options: freq(
+      "Never",
+      "A few times a year",
+      "Most weeks",
+      "Every day",
+    ),
+  },
+  {
     id: "pest-1",
     part: "load",
     category: "pesticides",
@@ -205,6 +229,30 @@ export const questions: Question[] = [
     category: "pesticides",
     prompt: "How often are weed killers, bug sprays, treated lawns or flea-and-tick products part of your life?",
     options: freq("Never", "Rarely", "Seasonally", "Regularly"),
+  },
+  {
+    id: "pest-3",
+    part: "load",
+    category: "pesticides",
+    prompt: "How often do you wash or soak your fruits and vegetables before eating them?",
+    options: freq(
+      "Always",
+      "Most of the time",
+      "Sometimes",
+      "Rarely or never",
+    ),
+  },
+  {
+    id: "pest-4",
+    part: "load",
+    category: "pesticides",
+    prompt: "How often do you eat non-organic oats, wheat, or grain products like cereal, bread, granola or crackers?",
+    options: freq(
+      "Rarely",
+      "A few times a week",
+      "Once a day",
+      "At almost every meal",
+    ),
   },
   {
     id: "upf-1",
@@ -221,6 +269,30 @@ export const questions: Question[] = [
     options: freq("Rarely", "A few times a week", "Once a day", "Several times a day"),
   },
   {
+    id: "upf-3",
+    part: "load",
+    category: "upf",
+    prompt: "How often do you snack on packaged chips, cookies, crackers, candy or protein bars?",
+    options: freq(
+      "Rarely",
+      "A few times a week",
+      "Once a day",
+      "Several times a day",
+    ),
+  },
+  {
+    id: "upf-4",
+    part: "load",
+    category: "upf",
+    prompt: "When you read the labels on the food you buy, how often do you see things you couldn't make in your own kitchen (dyes, gums, \"natural flavors\", seed oils)?",
+    options: freq(
+      "Rarely. I mostly buy food without labels.",
+      "Sometimes",
+      "Often",
+      "Almost always, or I don't read labels",
+    ),
+  },
+  {
     id: "hor-1",
     part: "load",
     category: "hormone",
@@ -234,6 +306,30 @@ export const questions: Question[] = [
     category: "hormone",
     prompt: "How often do you handle paper receipts, cook on nonstick pans, or drink from cans?",
     options: freq("Rarely", "Sometimes", "Often", "Every day"),
+  },
+  {
+    id: "hor-3",
+    part: "load",
+    category: "hormone",
+    prompt: "How often do you use scented cleaning products, dryer sheets or fabric softener?",
+    options: freq(
+      "Never",
+      "Once in a while",
+      "Most weeks",
+      "Every day",
+    ),
+  },
+  {
+    id: "hor-4",
+    part: "load",
+    category: "hormone",
+    prompt: "How often do you use nail polish, hair dye, or chemical hair treatments like straightening or perms?",
+    options: freq(
+      "Never",
+      "A few times a year",
+      "Every month",
+      "Every week or more",
+    ),
   },
   {
     id: "mic-1",
@@ -255,6 +351,30 @@ export const questions: Question[] = [
     ),
   },
   {
+    id: "mic-3",
+    part: "load",
+    category: "microplastics",
+    prompt: "How often do you drink hot drinks from to-go cups, or use pods or plastic tea bags?",
+    options: freq(
+      "Never",
+      "A few times a month",
+      "A few times a week",
+      "Every day",
+    ),
+  },
+  {
+    id: "mic-4",
+    part: "load",
+    category: "microplastics",
+    prompt: "How much of your clothing, bedding and towels are synthetic (polyester, nylon, fleece)?",
+    options: freq(
+      "Almost none",
+      "Some",
+      "About half",
+      "Most of it",
+    ),
+  },
+  {
     id: "met-1",
     part: "load",
     category: "metals",
@@ -269,6 +389,31 @@ export const questions: Question[] = [
     prompt:
       'How many apply to you: a home built before 1978, old "silver" fillings, untested well water, or work or hobbies with metal, paint or soldering?',
     options: freq("None", "One", "Two", "Three or more"),
+  },
+
+  {
+    id: "met-3",
+    part: "load",
+    category: "metals",
+    prompt: "How often do you use protein powders, chocolate or cacao, or herbal supplements that aren't tested for heavy metals?",
+    options: freq(
+      "Rarely, or mine are third-party tested",
+      "A few times a month",
+      "A few times a week",
+      "Every day",
+    ),
+  },
+  {
+    id: "met-4",
+    part: "load",
+    category: "metals",
+    prompt: "How often do you cook with or eat from aluminum cookware, older ceramic or imported pottery?",
+    options: freq(
+      "Never",
+      "Rarely",
+      "Sometimes",
+      "Every day",
+    ),
   },
 
   // ---------- Part 2: S.I.G.N.A.L. ----------
