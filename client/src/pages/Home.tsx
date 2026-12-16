@@ -120,6 +120,7 @@ export default function Home() {
           <a href="#ecosystem" onClick={closeMenu}>Product Ecosystem</a>
           <a href="#performance" onClick={closeMenu}>Performance</a>
           <a href="#via" onClick={closeMenu}>VIA Nutrition</a>
+          <a href="/quiz" onClick={closeMenu}>Signal Quiz</a>
           <a className="nav-cta" href="#foundation" onClick={closeMenu}>
             Start with Redox <ArrowRight size={15} />
           </a>
@@ -156,8 +157,8 @@ export default function Home() {
               <a className="button button--signal" href="#foundation">
                 Explore your foundation <ArrowDownRight size={18} />
               </a>
-              <a className="text-link text-link--light" href="#science">
-                Meet the science <ChevronRight size={17} />
+              <a className="text-link text-link--light" href="/quiz">
+                Take the Signal Check <ChevronRight size={17} />
               </a>
             </div>
           </div>
@@ -384,7 +385,10 @@ export default function Home() {
             <Eyebrow light>Make it yours</Eyebrow>
             <h2>What happens when<br />your cells are <em>ready?</em></h2>
             <p>Discover the complete ASEA ecosystem and build a routine that works as hard as you do.</p>
-            <a className="button button--signal" href="#foundation">Begin with the foundation <ArrowRight size={18} /></a>
+            <div className="hero-actions">
+              <a className="button button--signal" href="/quiz">Take the Cellular Signal Check <ArrowRight size={18} /></a>
+              <a className="text-link text-link--light" href="#foundation">Begin with the foundation <ChevronRight size={17} /></a>
+            </div>
           </div>
         </section>
       </main>

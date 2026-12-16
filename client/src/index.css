@@ -287,6 +287,7 @@ h1 em, h2 em { color: var(--signal); font-style: italic; }
 .closing-content .signal-mark { margin-bottom: 29px; transform: rotate(-22deg) scale(1.25); }
 .closing-content .eyebrow { margin-bottom: 19px; }
 .closing-content h2 { color: white; font-size: clamp(45px, 5.3vw, 76px); margin-bottom: 22px; }
+.closing-content .hero-actions { flex-wrap: wrap; justify-content: center; }
 .closing-content p { color: rgba(255,255,255,.72); font-size: 13px; line-height: 1.7; margin-bottom: 29px; max-width: 465px; }
 
 .site-footer { background: #051b42; color: white; padding: 39px 0 28px; }
