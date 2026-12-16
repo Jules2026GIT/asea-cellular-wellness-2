@@ -3,10 +3,13 @@
  * Part 1 scores toxic load across six pillars; Part 2 scores the Cell S.I.G.N.A.L. Method.
  */
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Copy, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import {
   type Answers,
+  BOOK_A_CALL_URL,
+  redoxBenefits,
+  redoxSystems,
   computeResults,
   loadLevel,
   pillars,
@@ -398,6 +401,69 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
         </div>
       </section>
 
+      <section className="results-section redox-section">
+        <p className="eyebrow">The missing piece</p>
+        <h2>
+          What redox signaling molecules can do <em>for you</em>
+        </h2>
+        <p className="redox-intro">
+          {results.topPillars.length > 0 ? (
+            <>
+              Your loudest exposures, <strong>{results.topPillars.map((p) => p.name).join(" and ")}</strong>, add
+              oxidative stress to your cells every day.{" "}
+            </>
+          ) : (
+            <>Even with a light toxic load, everyday life adds oxidative stress to your cells. </>
+          )}
+          You can't avoid every toxin. But your body has its own defense system, and it runs on signals: redox
+          signaling molecules tell your cells when to defend, repair and recover. Here's what the research on ASEA
+          Redox shows.
+        </p>
+        <div className="redox-stats">
+          {redoxBenefits.map((b) => (
+            <article key={b.title} className="redox-stat">
+              <strong>{b.stat}</strong>
+              <span className="redox-stat-label">{b.statLabel}</span>
+              <h3>{b.title}</h3>
+              <p>{b.body}</p>
+              <span className="redox-source">Source: {b.source}*</span>
+            </article>
+          ))}
+        </div>
+        <div className="redox-systems">
+          <p className="results-card-kicker">Six systems redox signaling activates</p>
+          <ul>
+            {redoxSystems.map((sys, i) => (
+              <li key={sys.name}>
+                <span className="redox-num">0{i + 1}</span>
+                <b>{sys.name}</b>
+                <span>{sys.line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="redox-callouts">
+          <p>
+            <b>Nothing foreign.</b> ASEA Redox is refined salt and purified water, transformed into the same redox
+            signaling molecules your cells already make. No fillers, additives or flavoring.
+          </p>
+          <p>
+            <b>Safe and well tolerated.</b> In the 16-week study, blood tests (cholesterol, blood sugar, liver, kidney,
+            blood counts) stayed in normal ranges, and no adverse effects were reported.
+          </p>
+          <p>
+            <b>Built for the 90 days.</b> The positive changes showed up between day 60 and day 120. That's exactly why
+            the L in S.I.G.N.A.L. is <em>Let It Work.</em>
+          </p>
+        </div>
+        <p className="redox-footnote">
+          *Clinical figures: ASEA Aspen study, an open-label clinical study of 30 healthy adults aged 21 to 55 who drank
+          ASEA Redox daily for 16 weeks. Nrf2 figures: in vitro (lab cell) study of REDOXGold gel by Dr. Charareh
+          Pourzand, University of Bath, not a human study. These statements have not been evaluated by the Food and Drug
+          Administration. This product is not intended to diagnose, treat, cure or prevent any disease.
+        </p>
+      </section>
+
       <section className="results-support">
         <div>
           <p className="eyebrow eyebrow--light">Support your plan</p>
@@ -416,6 +482,36 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="book-a-call" className="book-call">
+        <div>
+          <p className="eyebrow eyebrow--light">Your next step</p>
+          <h2>
+            Talk through your score <em>with Julie</em>
+          </h2>
+          <p className="quiz-lede">
+            Book a free call and we'll go over your results together: where your static is loudest, which S.I.G.N.A.L.
+            step to start with, and whether redox signaling makes sense for you. No pressure, just a plan.
+          </p>
+        </div>
+        <div className="book-call-action">
+          <a
+            className="button button--signal"
+            href={BOOK_A_CALL_URL || "#book-a-call"}
+            target={BOOK_A_CALL_URL ? "_blank" : undefined}
+            rel={BOOK_A_CALL_URL ? "noreferrer" : undefined}
+            onClick={(e) => {
+              if (!BOOK_A_CALL_URL) {
+                e.preventDefault();
+                toast("Booking link coming soon.");
+              }
+            }}
+          >
+            <CalendarDays size={18} /> Book a call to discuss my score
+          </a>
+          <span className="book-call-note">Bring your results. Use "Copy my results" below to save them.</span>
+        </div>
       </section>
 
       <section className="results-close">

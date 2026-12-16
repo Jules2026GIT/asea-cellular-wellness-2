@@ -672,3 +672,60 @@ export function recommendProducts(results: Results): ProductRec[] {
   }
   return recs.slice(0, 3);
 }
+
+// ---------- Book a call ----------
+
+/**
+ * PLACEHOLDER: paste Julie's booking link here (Calendly, AwesomeCRM, etc.).
+ * While it's empty, the "Book a call" button shows a "coming soon" message.
+ */
+export const BOOK_A_CALL_URL = "";
+
+// ---------- What redox signaling molecules can do ----------
+// Every figure below comes from ASEA's own published material:
+// - Aspen study summary (ASEA, US English 04/2026): open-label clinical study,
+//   30 healthy adults aged 21–55, ASEA Redox daily for 16 weeks.
+// - ASEA Redox Product Info sheet (US English 09/2026): "Systems Activated".
+// - White Paper, Gold & Redox Signaling Molecules (ASEA, 02/2025): in vitro
+//   (lab cell) study of REDOXGold gel, Dr. Charareh Pourzand, University of Bath.
+
+export interface RedoxBenefit {
+  stat: string;
+  statLabel: string;
+  title: string;
+  body: string;
+  source: string;
+}
+
+export const redoxBenefits: RedoxBenefit[] = [
+  {
+    stat: "+14.4%",
+    statLabel: "glutathione",
+    title: "More of your master antioxidant",
+    body: "Glutathione is the antioxidant your cells make themselves. It catches free radicals from everyday stressors and turns them into harmless compounds. After 16 weeks of ASEA Redox, glutathione levels went up 14.4%.",
+    source: "ASEA Aspen clinical study, 30 healthy adults, 16 weeks",
+  },
+  {
+    stat: "−11.5%",
+    statLabel: "IL-6 (average)",
+    title: "A healthy inflammatory response",
+    body: "IL-6 and IL-1β are markers that climb when your body is under stress. By week 16, IL-6 dropped an average of 11.5%, and IL-1β dropped by nearly 89% in most participants.",
+    source: "ASEA Aspen clinical study, 30 healthy adults, 16 weeks",
+  },
+  {
+    stat: "Up to 160%",
+    statLabel: "Nrf2 activation",
+    title: "Flip on your Nrf2 defense switch",
+    body: "Nrf2 is your cells' master switch for defense. When it turns on, your cells make their own antioxidant and detox enzymes. In a lab study, redox signaling molecules with gold (REDOXGold) raised Nrf2 activation by up to 160% and restored glutathione by up to 280% in stressed cells.",
+    source: "University of Bath lab study on cells, REDOXGold gel",
+  },
+];
+
+export const redoxSystems: { name: string; line: string }[] = [
+  { name: "Immune function", line: "Help your body help you." },
+  { name: "Inflammatory response", line: "Make the day after a hike feel like any other day." },
+  { name: "Cellular repair", line: "Bounce back the way you used to." },
+  { name: "Cellular energy", line: "Shift the afternoon energy slump from daily to occasional." },
+  { name: "Cardiovascular health", line: "Take the stairs without thinking about it." },
+  { name: "Recovery", line: "Yesterday's workout doesn't decide what happens today." },
+];
