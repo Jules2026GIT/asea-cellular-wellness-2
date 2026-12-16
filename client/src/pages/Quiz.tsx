@@ -458,8 +458,9 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
         </div>
         <p className="redox-footnote">
           *Clinical figures: ASEA Aspen study, an open-label clinical study of 30 healthy adults aged 21 to 55 who drank
-          ASEA Redox daily for 16 weeks. Nrf2 figures: in vitro (lab cell) study of REDOXGold gel by Dr. Charareh
-          Pourzand, University of Bath, not a human study. These statements have not been evaluated by the Food and Drug
+          ASEA Redox daily for 16 weeks. Nrf2 and lab glutathione figures: in vitro (lab cell) studies at the
+          University of Bath and Western Sydney University, not human studies. Gene expression: an 8-week double-blind,
+          placebo-controlled human trial. All from ASEA's published study summaries. These statements have not been evaluated by the Food and Drug
           Administration. This product is not intended to diagnose, treat, cure or prevent any disease.
         </p>
       </section>

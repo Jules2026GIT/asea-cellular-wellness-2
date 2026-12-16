@@ -134,7 +134,7 @@
 /* Redox signaling benefits */
 .redox-intro { font-size: 16px; line-height: 1.75; margin: -8px 0 30px; max-width: 820px; }
 .redox-intro strong { color: var(--navy); }
-.redox-stats { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.redox-stats { display: grid; gap: 22px; grid-template-columns: repeat(2, 1fr); }
 .redox-stat { background: white; border: 1px solid var(--border); border-top: 3px solid var(--signal); display: flex; flex-direction: column; padding: 30px; }
 .redox-stat > strong { color: var(--signal); font-family: "DM Serif Display", serif; font-size: 54px; font-weight: 400; letter-spacing: -.02em; line-height: 1; }
 .redox-stat-label { color: var(--royal); font-size: 10px; font-weight: 800; letter-spacing: .16em; margin: 8px 0 18px; text-transform: uppercase; }
@@ -162,6 +162,6 @@
 .book-call-note { font-size: 12px; opacity: .75; }
 
 @media (max-width: 860px) {
-  .redox-systems ul, .redox-callouts { grid-template-columns: 1fr; }
+  .redox-stats, .redox-systems ul, .redox-callouts { grid-template-columns: 1fr; }
   .book-call { grid-template-columns: 1fr; padding: 36px 24px; }
 }

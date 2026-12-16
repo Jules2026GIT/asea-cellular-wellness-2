@@ -686,8 +686,10 @@ export const BOOK_A_CALL_URL = "";
 // - Aspen study summary (ASEA, US English 04/2026): open-label clinical study,
 //   30 healthy adults aged 21–55, ASEA Redox daily for 16 weeks.
 // - ASEA Redox Product Info sheet (US English 09/2026): "Systems Activated".
-// - White Paper, Gold & Redox Signaling Molecules (ASEA, 02/2025): in vitro
-//   (lab cell) study of REDOXGold gel, Dr. Charareh Pourzand, University of Bath.
+// - "In vitro effect of redox signaling molecules on regulating Nrf2 pathway"
+//   (ASEA, US English 02/2024): lab cell studies at the University of Bath and
+//   Western Sydney University, plus an 8-week double-blind, placebo-controlled
+//   human gene-expression trial.
 
 export interface RedoxBenefit {
   stat: string;
@@ -713,11 +715,18 @@ export const redoxBenefits: RedoxBenefit[] = [
     source: "ASEA Aspen clinical study, 30 healthy adults, 16 weeks",
   },
   {
-    stat: "Up to 160%",
-    statLabel: "Nrf2 activation",
+    stat: "Up to 60%",
+    statLabel: "Nrf2 activity",
     title: "Flip on your Nrf2 defense switch",
-    body: "Nrf2 is your cells' master switch for defense. When it turns on, your cells make their own antioxidant and detox enzymes. In a lab study, redox signaling molecules with gold (REDOXGold) raised Nrf2 activation by up to 160% and restored glutathione by up to 280% in stressed cells.",
-    source: "University of Bath lab study on cells, REDOXGold gel",
+    body: "Nrf2 is your cells' master switch for defense. When it turns on, your cells make their own antioxidant and detox proteins. In lab studies, redox signaling molecules raised Nrf2 activity by up to 60%, increased glutathione production by 40% in healthy cells, and restored it by 55% in compromised cells.",
+    source: "ASEA Nrf2 summary: lab studies on cells, University of Bath and Western Sydney University",
+  },
+  {
+    stat: "8 weeks",
+    statLabel: "human trial",
+    title: "Your genes respond, as long as you keep going",
+    body: "In an 8-week double-blind, placebo-controlled human trial, drinking redox signaling molecules changed the expression of five genes tied to key pathways, including Nrf2. When people stopped, those genes went back to baseline. Daily use is what keeps the signal on.",
+    source: "ASEA Nrf2 summary: 8-week double-blind, placebo-controlled human trial",
   },
 ];
 
