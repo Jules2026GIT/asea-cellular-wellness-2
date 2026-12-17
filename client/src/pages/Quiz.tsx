@@ -220,7 +220,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         </h1>
         <p className="quiz-lede">
           Nobody's coming to fix this for you. Not your doctor, not another supplement haul, not a magic detox tea. In
-          about four minutes, find out how much static your body is carrying and how strong your signal is underneath it.
+          about six minutes, find out how much static your body is carrying and how strong your signal is underneath it.
         </p>
         <button type="button" className="button button--signal" onClick={onStart}>
           Start the quiz <ArrowRight size={18} />
