@@ -141,7 +141,7 @@ export const signalSteps: SignalStep[] = [
     name: "Native Signals",
     tagline: "The piece almost everybody misses.",
     message:
-      "Your cells talk to each other with signaling molecules. Your body made plenty at 25 and makes a fraction of that at 60. If the signal is faded, the repair orders never arrive.",
+      "Your cells talk to each other with signaling molecules. With age and stress, that signal fades. Your cells still know what to do, but if the signal is faded, the repair orders never arrive.",
     firstMove: "Support your body's own redox signaling every day. This is the piece that changed everything for me.",
   },
   {
@@ -635,39 +635,22 @@ export interface ProductRec {
 
 /**
  * ASEA Redox leads every plan because it supports the N (Native Signals) step.
- * Other products are added only where the answers show a need.
+ * ASEA ENERGY is added only when the Strength In answers show a need.
+ * (VIA products are left out for now: Julie doesn't promote them yet.)
  */
 export function recommendProducts(results: Results): ProductRec[] {
   const recs: ProductRec[] = [
     {
       name: "ASEA Redox Cell Signaling Supplement",
-      why: "The Native Signals piece. Bioidentical redox signaling molecules to support the cellular communication you made plenty of at 25.",
+      why: "The Native Signals piece. The same redox signaling molecules your body already creates, to support the cellular communication that fades with age and stress.",
     },
   ];
   const byId = (xs: CategoryScore[], id: string) => xs.find((x) => x.id === id)!;
 
-  if (byId(results.signal, "G").score >= 2) {
-    recs.push({
-      name: "VIA SOURCE",
-      why: "Give It the Raw Materials: a whole-food micronutrient complex instead of random pills off an end cap.",
-    });
-  }
-  if (byId(results.load, "upf").score >= 3) {
-    recs.push({
-      name: "VIA BIOME",
-      why: "Ultra-processed food takes a toll on the gut. A full-spectrum prebiotic and probiotic helps you rebuild.",
-    });
-  }
   if (byId(results.signal, "S").score >= 3 && recs.length < 3) {
     recs.push({
       name: "ASEA ENERGY",
       why: "Strength In: smooth, sustained fuel so you actually show up for the two heavy sessions a week.",
-    });
-  }
-  if (recs.length < 3 && byId(results.load, "metals").score + byId(results.load, "hormone").score >= 6) {
-    recs.push({
-      name: "VIA OMEGA",
-      why: "Essential fatty acids for heart and brain, from a cleaner source than the big fish on your plate.",
     });
   }
   return recs.slice(0, 3);
@@ -718,7 +701,7 @@ export const redoxBenefits: RedoxBenefit[] = [
     stat: "Up to 60%",
     statLabel: "Nrf2 activity",
     title: "Flip on your Nrf2 defense switch",
-    body: "Nrf2 is your cells' master switch for defense. When it turns on, your cells make their own antioxidant and detox proteins. In lab studies, redox signaling molecules raised Nrf2 activity by up to 60%, increased glutathione production by 40% in healthy cells, and restored it by 55% in compromised cells.",
+    body: "Nrf2 is your cells' master switch for defense. When it turns on, your cells boost their own antioxidant defenses. In lab studies, redox signaling molecules raised Nrf2 activity by up to 60%, increased glutathione production by 40% in healthy cells, and restored it by 55% in compromised cells.",
     source: "ASEA Nrf2 summary: lab studies on cells, University of Bath and Western Sydney University",
   },
   {
