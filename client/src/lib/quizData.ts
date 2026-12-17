@@ -650,7 +650,7 @@ export function recommendProducts(results: Results): ProductRec[] {
   if (byId(results.signal, "S").score >= 3 && recs.length < 3) {
     recs.push({
       name: "ASEA ENERGY",
-      why: "Strength In: smooth, sustained fuel so you actually show up for the two heavy sessions a week.",
+      why: "Drink to move. Smooth, sustained fuel for your workout, workday, and everything after.",
     });
   }
   return recs.slice(0, 3);
