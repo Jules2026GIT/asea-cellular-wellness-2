@@ -1,13 +1,16 @@
 /**
- * Cellular Signal Check — a two-part quiz built on the Living Signal design system.
+ * Cellular Signal Check — a two-part, 7-question quiz built on the Living Signal design system.
  * Part 1 scores toxic load across six pillars; Part 2 scores the Cell S.I.G.N.A.L. Method.
+ * Before the results, people leave their name, email and phone (sent to the CRM webhook).
  */
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Copy, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import {
   type Answers,
   BOOK_A_CALL_URL,
+  LEAD_WEBHOOK_URL,
+  NONE_ID,
   redoxBenefits,
   redoxSystems,
   computeResults,
@@ -21,19 +24,58 @@ import {
 import "../quiz.css";
 
 const brandLogo = "/manus-storage/BeyondNutritionPurpleName_e9a23984.png";
-const STORAGE_KEY = "signal-check-answers-v1";
+const STORAGE_KEY = "signal-check-v2";
 
-type Stage = "intro" | "questions" | "bridge" | "results";
+type Stage = "intro" | "questions" | "bridge" | "gate" | "results";
+
+export interface Lead {
+  name: string;
+  email: string;
+  phone: string;
+}
 
 const firstSignalIndex = questions.findIndex((q) => q.part === "signal");
 
-function categoryLabel(part: string, category: string) {
-  if (part === "load") {
-    const p = pillars.find((x) => x.id === category)!;
-    return { kicker: "Part 1 / Toxic load", title: p.name };
-  }
-  const s = signalSteps.find((x) => x.id === category)!;
-  return { kicker: "Part 2 / Cell S.I.G.N.A.L.", title: `${s.letter} · ${s.name}` };
+/** Plain-text summary of the results, for Julie. */
+function resultsSummary(answers: Answers) {
+  const r = computeResults(answers);
+  return [
+    `Profile: ${r.profile.name}`,
+    `Toxic load: ${r.loadPct}% (${loadLevel(r.loadPct)})`,
+    `Signal strength: ${r.strengthPct}% (${signalLevel(r.strengthPct)})`,
+    "Toxic load by pillar:",
+    ...r.load.map((c) => `- ${pillars.find((p) => p.id === c.id)!.name}: ${loadLevel(c.pct)}`),
+    "S.I.G.N.A.L. by step:",
+    ...r.signal.map((c) => {
+      const st = signalSteps.find((x) => x.id === c.id)!;
+      return `- ${st.letter} ${st.name}: ${signalLevel(c.pct)}`;
+    }),
+  ].join("\n");
+}
+
+/** Sends the contact and scores to the CRM webhook, if one is set. */
+function sendLead(lead: Lead, answers: Answers) {
+  if (!LEAD_WEBHOOK_URL) return;
+  const r = computeResults(answers);
+  const [first, ...rest] = lead.name.trim().split(/\s+/);
+  const body = new URLSearchParams({
+    first_name: first ?? "",
+    last_name: rest.join(" "),
+    full_name: lead.name.trim(),
+    email: lead.email.trim(),
+    phone: lead.phone.trim(),
+    source: "Cellular Signal Check quiz",
+    profile: r.profile.name,
+    toxic_load_pct: String(r.loadPct),
+    toxic_load_level: loadLevel(r.loadPct),
+    signal_strength_pct: String(r.strengthPct),
+    signal_strength_level: signalLevel(r.strengthPct),
+    loudest_pillars: r.topPillars.map((p) => p.name).join(", "),
+    weakest_steps: r.weakSteps.map((s) => `${s.letter} ${s.name}`).join(", "),
+    results_summary: resultsSummary(answers),
+  });
+  // A simple form post: the CRM receives it without the browser needing a reply.
+  fetch(LEAD_WEBHOOK_URL, { method: "POST", mode: "no-cors", body }).catch(() => {});
 }
 
 function Bar({ pct, tone }: { pct: number; tone: "load" | "signal" }) {
@@ -48,13 +90,15 @@ export default function Quiz() {
   const [stage, setStage] = useState<Stage>("intro");
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [lead, setLead] = useState<Lead | null>(null);
 
   // Restore a finished quiz so a refresh doesn't lose the results.
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-      if (saved && questions.every((q) => typeof saved[q.id] === "number")) {
-        setAnswers(saved);
+      if (saved?.lead && questions.every((q) => Array.isArray(saved.answers?.[q.id]) && saved.answers[q.id].length)) {
+        setAnswers(saved.answers);
+        setLead(saved.lead);
         setStage("results");
       }
     } catch {
@@ -67,26 +111,44 @@ export default function Quiz() {
   }, [stage, index]);
 
   const question = questions[index];
-  const progress = Math.round((Object.keys(answers).length / questions.length) * 100);
+  const done = stage === "gate" ? questions.length : index;
+  const progress = Math.round((done / questions.length) * 100);
+  const picked = answers[question?.id] ?? [];
 
-  const choose = (score: number) => {
-    const next = { ...answers, [question.id]: score };
-    setAnswers(next);
-    window.setTimeout(() => {
-      if (index === questions.length - 1) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        setStage("results");
-      } else if (index + 1 === firstSignalIndex) {
-        setIndex(index + 1);
-        setStage("bridge");
-      } else {
-        setIndex(index + 1);
-      }
-    }, 220);
+  const toggle = (id: string) => {
+    let next: string[];
+    if (id === NONE_ID) next = picked.includes(NONE_ID) ? [] : [NONE_ID];
+    else {
+      const rest = picked.filter((x) => x !== NONE_ID);
+      next = rest.includes(id) ? rest.filter((x) => x !== id) : [...rest, id];
+    }
+    setAnswers({ ...answers, [question.id]: next });
+  };
+
+  const next = () => {
+    if (!picked.length) return;
+    if (index === questions.length - 1) setStage("gate");
+    else if (index + 1 === firstSignalIndex) {
+      setIndex(index + 1);
+      setStage("bridge");
+    } else setIndex(index + 1);
+  };
+
+  const submitLead = (l: Lead) => {
+    setLead(l);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, lead: l }));
+    } catch {
+      /* ignore */
+    }
+    sendLead(l, answers);
+    setStage("results");
   };
 
   const back = () => {
-    if (stage === "bridge") {
+    if (stage === "gate") {
+      setStage("questions");
+    } else if (stage === "bridge") {
       setIndex(firstSignalIndex - 1);
       setStage("questions");
     } else if (index === firstSignalIndex) {
@@ -101,6 +163,7 @@ export default function Quiz() {
   const restart = () => {
     localStorage.removeItem(STORAGE_KEY);
     setAnswers({});
+    setLead(null);
     setIndex(0);
     setStage("intro");
   };
@@ -111,7 +174,7 @@ export default function Quiz() {
         <a href="/" className="quiz-home" aria-label="Back to the main site">
           <img src={brandLogo} alt="Beyond Nutrition with Julie Hansen" />
         </a>
-        {stage === "questions" || stage === "bridge" ? (
+        {stage === "questions" || stage === "bridge" || stage === "gate" ? (
           <div className="quiz-progress" aria-label={`${progress}% complete`}>
             <span className="quiz-progress-label">{progress}%</span>
             <Bar pct={progress} tone="signal" />
@@ -156,30 +219,26 @@ export default function Quiz() {
 
         {stage === "questions" && (
           <section className="quiz-card" key={question.id}>
-            {(() => {
-              const label = categoryLabel(question.part, question.category);
-              return (
-                <>
-                  <p className="eyebrow">{label.kicker}</p>
-                  <p className="quiz-category">{label.title}</p>
-                </>
-              );
-            })()}
+            <p className="eyebrow">{question.part === "load" ? "Part 1 / The noise" : "Part 2 / Cell S.I.G.N.A.L."}</p>
+            <p className="quiz-category">{question.title}</p>
             <h1 className="quiz-question">{question.prompt}</h1>
-            <div className="quiz-options" role="radiogroup" aria-label={question.prompt}>
-              {question.options.map((opt) => {
-                const selected = answers[question.id] === opt.score;
+            <p className="quiz-hint">Tap all that apply.</p>
+            <div className="quiz-options" role="group" aria-label={question.prompt}>
+              {[...question.items, { id: NONE_ID, category: "", label: "None of these" }].map((item) => {
+                const selected = picked.includes(item.id);
                 return (
                   <button
-                    key={opt.label}
+                    key={item.id}
                     type="button"
-                    role="radio"
+                    role="checkbox"
                     aria-checked={selected}
-                    className={`quiz-option ${selected ? "quiz-option--selected" : ""}`}
-                    onClick={() => choose(opt.score)}
+                    className={`quiz-option quiz-option--check ${selected ? "quiz-option--selected" : ""} ${
+                      item.id === NONE_ID ? "quiz-option--none" : ""
+                    }`}
+                    onClick={() => toggle(item.id)}
                   >
                     <span className="quiz-option-dot">{selected && <Check size={13} />}</span>
-                    {opt.label}
+                    {item.label}
                   </button>
                 );
               })}
@@ -189,13 +248,18 @@ export default function Quiz() {
                 <ArrowLeft size={16} /> Back
               </button>
               <span className="quiz-count">
-                Question {index + 1} of {questions.length}
+                {index + 1} of {questions.length}
               </span>
+              <button type="button" className="button button--signal" onClick={next} disabled={!picked.length}>
+                {index === questions.length - 1 ? "See my results" : "Next"} <ArrowRight size={18} />
+              </button>
             </div>
           </section>
         )}
 
-        {stage === "results" && <ResultsView answers={answers} onRestart={restart} />}
+        {stage === "gate" && <LeadGate onSubmit={submitLead} onBack={back} />}
+
+        {stage === "results" && <ResultsView answers={answers} lead={lead} onRestart={restart} />}
       </main>
 
       <footer className="quiz-footer">
@@ -220,12 +284,12 @@ function Intro({ onStart }: { onStart: () => void }) {
         </h1>
         <p className="quiz-lede">
           Nobody's coming to fix this for you. Not your doctor, not another supplement haul, not a magic detox tea. In
-          about six minutes, find out how much static your body is carrying and how strong your signal is underneath it.
+          about two minutes, find out how much static your body is carrying and how strong your signal is underneath it.
         </p>
         <button type="button" className="button button--signal" onClick={onStart}>
           Start the quiz <ArrowRight size={18} />
         </button>
-        <p className="quiz-meta">{questions.length} questions · about 6 minutes · instant results</p>
+        <p className="quiz-meta">{questions.length} questions · about 2 minutes · instant results</p>
       </div>
       <div className="quiz-intro-parts">
         <div>
@@ -255,37 +319,69 @@ function Intro({ onStart }: { onStart: () => void }) {
   );
 }
 
-function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () => void }) {
+function LeadGate({ onSubmit, onBack }: { onSubmit: (l: Lead) => void; onBack: () => void }) {
+  const [form, setForm] = useState<Lead>({ name: "", email: "", phone: "" });
+  const set = (k: keyof Lead) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  return (
+    <section className="quiz-card">
+      <p className="eyebrow">Your results are ready</p>
+      <h1 className="quiz-question">Where can Julie reach you?</h1>
+      <p className="quiz-lede quiz-lede--dark">
+        Enter your details to see your Cellular Signal Check. Julie will get a copy too, so she can walk you through it.
+      </p>
+      <form
+        className="lead-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(form);
+        }}
+      >
+        <label>
+          First and last name
+          <input id="lead-name" required autoComplete="name" value={form.name} onChange={set("name")} />
+        </label>
+        <label>
+          Email
+          <input id="lead-email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} />
+        </label>
+        <label>
+          <span>
+            Phone <span className="lead-optional">(optional)</span>
+          </span>
+          <input id="lead-phone" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} />
+        </label>
+        <p className="lead-consent">
+          By continuing, you agree that Julie Hansen may contact you by email, phone or text about your results. You can
+          opt out anytime.
+        </p>
+        <div className="quiz-actions">
+          <button type="button" className="quiz-back" onClick={onBack}>
+            <ArrowLeft size={16} /> Back
+          </button>
+          <button type="submit" className="button button--signal">
+            Show my results <ArrowRight size={18} />
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function bookingUrl(lead: Lead | null) {
+  if (!BOOK_A_CALL_URL || !lead) return BOOK_A_CALL_URL;
+  const q = new URLSearchParams({ name: lead.name.trim(), email: lead.email.trim() });
+  return `${BOOK_A_CALL_URL}?${q}`;
+}
+
+function ResultsView({ answers, lead, onRestart }: { answers: Answers; lead: Lead | null; onRestart: () => void }) {
   const results = useMemo(() => computeResults(answers), [answers]);
   const products = useMemo(() => recommendProducts(results), [results]);
-
-  const copySummary = async () => {
-    const lines = [
-      `My Cellular Signal Check: ${results.profile.name}`,
-      `Toxic load: ${results.loadPct}% (${loadLevel(results.loadPct)})`,
-      `Signal strength: ${results.strengthPct}% (${signalLevel(results.strengthPct)})`,
-      "",
-      "Toxic load by pillar:",
-      ...results.load.map((c) => `- ${pillars.find((p) => p.id === c.id)!.name}: ${loadLevel(c.pct)}`),
-      "",
-      "S.I.G.N.A.L. by step:",
-      ...results.signal.map((c) => {
-        const s = signalSteps.find((x) => x.id === c.id)!;
-        return `- ${s.letter} ${s.name}: ${signalLevel(100 - c.pct)}`;
-      }),
-    ];
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      toast.success("Results copied. Paste them in a message to Julie.");
-    } catch {
-      toast.error("Couldn't copy automatically. Take a screenshot instead.");
-    }
-  };
+  const firstName = lead?.name.trim().split(/\s+/)[0];
 
   return (
     <div className="quiz-results">
       <section className="results-hero">
-        <p className="eyebrow eyebrow--light">Your Cellular Signal Check</p>
+        <p className="eyebrow eyebrow--light">{firstName ? `${firstName}, here is your` : "Your"} Cellular Signal Check</p>
         <h1>{results.profile.name}</h1>
         <p className="quiz-lede">{results.profile.summary}</p>
         <div className="results-gauges">
@@ -329,7 +425,7 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
           <ul className="results-list">
             {results.signal.map((c) => {
               const s = signalSteps.find((x) => x.id === c.id)!;
-              const strength = 100 - c.pct;
+              const strength = c.pct;
               return (
                 <li key={c.id}>
                   <div className="results-row">
@@ -472,7 +568,8 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
             The products I'd look at <em>for you</em>
           </h2>
           <p className="quiz-lede">
-            Habits come first. These support the habits; they don't replace them.
+            Habits come first. These support the habits; they don't replace them. Order through me, Julie: on our
+            call I'll set up your account and make sure you get every sign-up saving available.
           </p>
         </div>
         <ul className="support-list">
@@ -499,7 +596,7 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
         <div className="book-call-action">
           <a
             className="button button--signal"
-            href={BOOK_A_CALL_URL || "#book-a-call"}
+            href={bookingUrl(lead) || "#book-a-call"}
             target={BOOK_A_CALL_URL ? "_blank" : undefined}
             rel={BOOK_A_CALL_URL ? "noreferrer" : undefined}
             onClick={(e) => {
@@ -511,7 +608,7 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
           >
             <CalendarDays size={18} /> Book a call to discuss my score
           </a>
-          <span className="book-call-note">Bring your results. Use "Copy my results" below to save them.</span>
+          <span className="book-call-note">Pick a time that works for you. Julie will have your results in front of her.</span>
         </div>
       </section>
 
@@ -526,9 +623,6 @@ function ResultsView({ answers, onRestart }: { answers: Answers; onRestart: () =
           already there.
         </p>
         <div className="quiz-actions quiz-actions--center">
-          <button type="button" className="button button--signal" onClick={copySummary}>
-            <Copy size={16} /> Copy my results for Julie
-          </button>
           <button type="button" className="quiz-back" onClick={onRestart}>
             <RotateCcw size={15} /> Retake the quiz
           </button>

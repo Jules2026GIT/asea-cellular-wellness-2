@@ -3,23 +3,25 @@
  *
  * Part 1 measures toxic load across six exposure pillars.
  * Part 2 measures the six habits of the Cell S.I.G.N.A.L. Method.
- * Every answer scores 0–3, where 0 is the best case (low exposure / strong habit)
- * and 3 is the worst case (heavy exposure / faded habit).
+ * Seven "tap all that apply" questions: four for toxic load, three for S.I.G.N.A.L.
+ * Each pillar or letter scores the share of its items tapped (0–100%).
  */
 
 export type PartId = "load" | "signal";
 
-export interface Option {
+export interface Item {
+  id: string;
+  /** Pillar id (Part 1) or S.I.G.N.A.L. letter (Part 2). */
+  category: string;
   label: string;
-  score: 0 | 1 | 2 | 3;
 }
 
 export interface Question {
   id: string;
   part: PartId;
-  category: string;
+  title: string;
   prompt: string;
-  options: Option[];
+  items: Item[];
 }
 
 export interface Pillar {
@@ -164,388 +166,134 @@ export const signalSteps: SignalStep[] = [
   },
 ];
 
-const freq = (a: string, b: string, c: string, d: string): Option[] => [
-  { label: a, score: 0 },
-  { label: b, score: 1 },
-  { label: c, score: 2 },
-  { label: d, score: 3 },
-];
+// ---------- The 7 questions ----------
+// Each question is "tap all that apply". Every item belongs to one pillar or one
+// S.I.G.N.A.L. letter, so 7 questions still score all 12 areas.
+// Part 1 items are exposures (tapping one adds load).
+// Part 2 items are habits (tapping one adds signal strength).
+
+export const NONE_ID = "none";
 
 export const questions: Question[] = [
   // ---------- Part 1: Toxic load ----------
   {
-    id: "air-1",
+    id: "q1",
     part: "load",
-    category: "air",
-    prompt: "How often do you use scented candles, plug-ins, air fresheners or room sprays at home?",
-    options: freq("Never", "Once in a while", "Most weeks", "Every day"),
+    title: "Around your home",
+    prompt: "Which of these are part of your normal week?",
+    items: [
+      { id: "air-scent", category: "air", label: "Scented candles, plug-ins, air fresheners or room sprays" },
+      { id: "air-stale", category: "air", label: "A gas stove, windows that rarely open, or no air purifier" },
+      { id: "air-smoke", category: "air", label: "Smoke or exhaust: cigarettes, vaping, wildfire smoke, wood fires or heavy traffic" },
+      { id: "hor-clean", category: "hormone", label: "Scented cleaning products, dryer sheets or fabric softener" },
+      { id: "hor-body", category: "hormone", label: "Fragranced lotion, perfume, nail polish or hair dye" },
+    ],
   },
   {
-    id: "air-2",
+    id: "q2",
     part: "load",
-    category: "air",
-    prompt: "Which best describes the air you breathe most days?",
-    options: freq(
-      "Fresh: I open windows often or run an air purifier",
-      "Average: suburban, and I ventilate now and then",
-      "City air, a busy road nearby, or windows rarely open",
-      "Heavy traffic or industry nearby, a gas stove, and no filtration",
-    ),
+    title: "On your plate",
+    prompt: "Which of these sound like you most weeks?",
+    items: [
+      { id: "pest-produce", category: "pesticides", label: "Most of my fruits and vegetables are not organic" },
+      { id: "pest-grain", category: "pesticides", label: "Non-organic cereal, oats, bread, granola or crackers" },
+      { id: "pest-yard", category: "pesticides", label: "Weed killer, bug spray, a treated lawn or flea-and-tick products" },
+      { id: "upf-package", category: "upf", label: "Meals or snacks from a package, a box or a drive-through" },
+      { id: "upf-drinks", category: "upf", label: "Soda, diet soda, sweetened coffee drinks or energy drinks" },
+      { id: "upf-labels", category: "upf", label: "Labels with dyes, gums, \"natural flavors\" or seed oils" },
+    ],
   },
   {
-    id: "air-3",
+    id: "q3",
     part: "load",
-    category: "air",
-    prompt: "How much time do you spend in traffic, pumping gas, or near busy roads?",
-    options: freq(
-      "Almost none",
-      "An hour or two a week",
-      "Most days, for a short while",
-      "Hours every day",
-    ),
+    title: "In your kitchen",
+    prompt: "Which of these happen in your kitchen?",
+    items: [
+      { id: "mic-heat", category: "microplastics", label: "Heating, microwaving or storing food in plastic" },
+      { id: "mic-water", category: "microplastics", label: "Bottled water, or tap water with no filter" },
+      { id: "mic-cups", category: "microplastics", label: "Hot drinks from to-go cups, coffee pods or plastic tea bags" },
+      { id: "hor-pans", category: "hormone", label: "Nonstick pans, canned drinks, or handling paper receipts" },
+    ],
   },
   {
-    id: "air-4",
+    id: "q4",
     part: "load",
-    category: "air",
-    prompt: "How often are you around smoke: cigarettes, vaping, wildfire smoke, or wood fires?",
-    options: freq(
-      "Never",
-      "A few times a year",
-      "Most weeks",
-      "Every day",
-    ),
+    title: "Hidden sources",
+    prompt: "Which of these apply to you?",
+    items: [
+      { id: "met-fish", category: "metals", label: "Tuna, swordfish or other big fish most weeks" },
+      { id: "met-rice", category: "metals", label: "Rice, rice cakes or rice-based snacks most days" },
+      { id: "met-home", category: "metals", label: "A home built before 1978, well water, or water I've never tested" },
+      { id: "met-powder", category: "metals", label: "Protein powder, cacao or supplements that aren't tested for heavy metals" },
+    ],
   },
+  // ---------- Part 2: Cell S.I.G.N.A.L. ----------
   {
-    id: "pest-1",
-    part: "load",
-    category: "pesticides",
-    prompt: "How much of the produce you eat is organic or grown without sprays?",
-    options: freq("Most of it", "About half", "A little", "Almost none, or I'm not sure"),
-  },
-  {
-    id: "pest-2",
-    part: "load",
-    category: "pesticides",
-    prompt: "How often are weed killers, bug sprays, treated lawns or flea-and-tick products part of your life?",
-    options: freq("Never", "Rarely", "Seasonally", "Regularly"),
-  },
-  {
-    id: "pest-3",
-    part: "load",
-    category: "pesticides",
-    prompt: "How often do you wash or soak your fruits and vegetables before eating them?",
-    options: freq(
-      "Always",
-      "Most of the time",
-      "Sometimes",
-      "Rarely or never",
-    ),
-  },
-  {
-    id: "pest-4",
-    part: "load",
-    category: "pesticides",
-    prompt: "How often do you eat non-organic oats, wheat, or grain products like cereal, bread, granola or crackers?",
-    options: freq(
-      "Rarely",
-      "A few times a week",
-      "Once a day",
-      "At almost every meal",
-    ),
-  },
-  {
-    id: "upf-1",
-    part: "load",
-    category: "upf",
-    prompt: "On a typical day, how many of your meals and snacks come from a package, a box or a drive-through?",
-    options: freq("None or one", "Two", "Three or four", "Most of what I eat"),
-  },
-  {
-    id: "upf-2",
-    part: "load",
-    category: "upf",
-    prompt: "How often do you drink soda, diet soda, sweetened coffee drinks or energy drinks?",
-    options: freq("Rarely", "A few times a week", "Once a day", "Several times a day"),
-  },
-  {
-    id: "upf-3",
-    part: "load",
-    category: "upf",
-    prompt: "How often do you snack on packaged chips, cookies, crackers, candy or protein bars?",
-    options: freq(
-      "Rarely",
-      "A few times a week",
-      "Once a day",
-      "Several times a day",
-    ),
-  },
-  {
-    id: "upf-4",
-    part: "load",
-    category: "upf",
-    prompt: "When you read the labels on the food you buy, how often do you see things you couldn't make in your own kitchen (dyes, gums, \"natural flavors\", seed oils)?",
-    options: freq(
-      "Rarely. I mostly buy food without labels.",
-      "Sometimes",
-      "Often",
-      "Almost always, or I don't read labels",
-    ),
-  },
-  {
-    id: "hor-1",
-    part: "load",
-    category: "hormone",
-    prompt:
-      'How many of the personal care products you use daily (lotion, shampoo, makeup, perfume, deodorant) list "fragrance" or "parfum"?',
-    options: freq("None", "One or two", "Three or four", "Five or more, or I've never checked"),
-  },
-  {
-    id: "hor-2",
-    part: "load",
-    category: "hormone",
-    prompt: "How often do you handle paper receipts, cook on nonstick pans, or drink from cans?",
-    options: freq("Rarely", "Sometimes", "Often", "Every day"),
-  },
-  {
-    id: "hor-3",
-    part: "load",
-    category: "hormone",
-    prompt: "How often do you use scented cleaning products, dryer sheets or fabric softener?",
-    options: freq(
-      "Never",
-      "Once in a while",
-      "Most weeks",
-      "Every day",
-    ),
-  },
-  {
-    id: "hor-4",
-    part: "load",
-    category: "hormone",
-    prompt: "How often do you use nail polish, hair dye, or chemical hair treatments like straightening or perms?",
-    options: freq(
-      "Never",
-      "A few times a year",
-      "Every month",
-      "Every week or more",
-    ),
-  },
-  {
-    id: "mic-1",
-    part: "load",
-    category: "microplastics",
-    prompt: "How often do you heat, microwave or store food in plastic containers?",
-    options: freq("Never", "Rarely", "Weekly", "Every day"),
-  },
-  {
-    id: "mic-2",
-    part: "load",
-    category: "microplastics",
-    prompt: "Where does most of your drinking water come from?",
-    options: freq(
-      "Filtered, in glass or stainless steel",
-      "Filtered, but sometimes plastic bottles",
-      "Straight from the tap, unfiltered",
-      "Plastic water bottles, most days",
-    ),
-  },
-  {
-    id: "mic-3",
-    part: "load",
-    category: "microplastics",
-    prompt: "How often do you drink hot drinks from to-go cups, or use pods or plastic tea bags?",
-    options: freq(
-      "Never",
-      "A few times a month",
-      "A few times a week",
-      "Every day",
-    ),
-  },
-  {
-    id: "mic-4",
-    part: "load",
-    category: "microplastics",
-    prompt: "How much of your clothing, bedding and towels are synthetic (polyester, nylon, fleece)?",
-    options: freq(
-      "Almost none",
-      "Some",
-      "About half",
-      "Most of it",
-    ),
-  },
-  {
-    id: "met-1",
-    part: "load",
-    category: "metals",
-    prompt:
-      "How often do you eat large fish (tuna, swordfish, king mackerel) or rice-based foods (rice cakes, rice flour, rice protein)?",
-    options: freq("Rarely", "A few times a month", "Weekly", "Several times a week"),
-  },
-  {
-    id: "met-2",
-    part: "load",
-    category: "metals",
-    prompt:
-      'How many apply to you: a home built before 1978, old "silver" fillings, untested well water, or work or hobbies with metal, paint or soldering?',
-    options: freq("None", "One", "Two", "Three or more"),
-  },
-
-  {
-    id: "met-3",
-    part: "load",
-    category: "metals",
-    prompt: "How often do you use protein powders, chocolate or cacao, or herbal supplements that aren't tested for heavy metals?",
-    options: freq(
-      "Rarely, or mine are third-party tested",
-      "A few times a month",
-      "A few times a week",
-      "Every day",
-    ),
-  },
-  {
-    id: "met-4",
-    part: "load",
-    category: "metals",
-    prompt: "How often do you cook with or eat from aluminum cookware, older ceramic or imported pottery?",
-    options: freq(
-      "Never",
-      "Rarely",
-      "Sometimes",
-      "Every day",
-    ),
-  },
-
-  // ---------- Part 2: S.I.G.N.A.L. ----------
-  {
-    id: "s-1",
+    id: "q5",
     part: "signal",
-    category: "S",
-    prompt: "How much protein do you get at a typical meal?",
-    options: freq("30 grams or more", "About 20 to 30 grams", "About 10 to 20 grams", "Less, or I honestly don't know"),
+    title: "Fuel and movement",
+    prompt: "Which of these do you do on most days?",
+    items: [
+      { id: "s-protein", category: "S", label: "About 30 grams of protein at each meal" },
+      { id: "s-lift", category: "S", label: "Lift something heavy (weights, bands or bodyweight) at least twice a week" },
+      { id: "i-water", category: "I", label: "Drink about half my body weight in ounces of plain water" },
+      { id: "i-salt", category: "I", label: "Add electrolytes or a pinch of real salt to my water" },
+      { id: "g-nutrients", category: "G", label: "Take magnesium, ubiquinol (CoQ10) and B vitamins on purpose" },
+      { id: "g-energy", category: "G", label: "Have steady energy at 3 p.m. without caffeine or sugar" },
+    ],
   },
   {
-    id: "s-2",
+    id: "q6",
     part: "signal",
-    category: "S",
-    prompt: "How often do you lift something heavy (weights, bands, bodyweight work)?",
-    options: freq("Twice a week or more", "About once a week", "Now and then", "Never"),
+    title: "Recovery and sleep",
+    prompt: "Which of these are true for you?",
+    items: [
+      { id: "n-bounce", category: "N", label: "I bounce back from a hard workout, a bad night or a stressful week within a day or two" },
+      { id: "n-decade", category: "N", label: "My body repairs and recovers about as well as it did ten years ago" },
+      { id: "a-hours", category: "A", label: "I sleep seven to eight hours most nights" },
+      { id: "a-routine", category: "A", label: "I go to bed and wake up at the same times, in a dark room" },
+    ],
   },
   {
-    id: "i-1",
+    id: "q7",
     part: "signal",
-    category: "I",
-    prompt: "How much plain water do you drink in a day? (Coffee doesn't count.)",
-    options: freq(
-      "Half my body weight in ounces, or more",
-      "Most of the way there",
-      "A few glasses",
-      "Barely any. Coffee is my water.",
-    ),
-  },
-  {
-    id: "i-2",
-    part: "signal",
-    category: "I",
-    prompt: "Do you add electrolytes or a pinch of real salt to your water?",
-    options: freq("Daily", "Sometimes", "Rarely", "Never"),
-  },
-  {
-    id: "g-1",
-    part: "signal",
-    category: "G",
-    prompt: "Are you getting magnesium, ubiquinol (CoQ10) and B vitamins on purpose, every day?",
-    options: freq(
-      "Yes, quality sources, daily",
-      "Some of them",
-      "Whatever random bottles I have",
-      "No",
-    ),
-  },
-  {
-    id: "g-2",
-    part: "signal",
-    category: "G",
-    prompt: "How is your energy at 3 p.m.?",
-    options: freq("Steady", "A small dip", "A crash. I need caffeine or sugar.", "I'm running on fumes all day"),
-  },
-  {
-    id: "n-1",
-    part: "signal",
-    category: "N",
-    prompt: "How fast do you bounce back from a hard workout, a bad night or a stressful week?",
-    options: freq("Within a day", "Two or three days", "About a week", "I never feel fully recovered"),
-  },
-  {
-    id: "n-2",
-    part: "signal",
-    category: "N",
-    prompt: "Compared to ten years ago, how does your body repair and recover?",
-    options: freq(
-      "About the same",
-      "A little slower",
-      "Noticeably slower, with more aches",
-      "Like my body stopped getting the memo",
-    ),
-  },
-  {
-    id: "a-1",
-    part: "signal",
-    category: "A",
-    prompt: "How much sleep do you get most nights?",
-    options: freq("7 to 8 solid hours", "6 to 7 hours", "5 to 6 hours", "Under 5, or broken all night"),
-  },
-  {
-    id: "a-2",
-    part: "signal",
-    category: "A",
-    prompt: "Do you go to bed and wake up at the same times, in a dark room?",
-    options: freq("Nearly always", "Most nights", "Sometimes", "Rarely"),
-  },
-  {
-    id: "l-1",
-    part: "signal",
-    category: "L",
-    prompt: "When you start a new wellness habit, how long do you usually stick with it?",
-    options: freq("90 days or more", "One to two months", "A couple of weeks", "A few days"),
-  },
-  {
-    id: "l-2",
-    part: "signal",
-    category: "L",
-    prompt: "How do you decide whether something is working?",
-    options: freq(
-      "I track it over months",
-      "I give it a few weeks",
-      "If I don't feel it in week one, I quit",
-      "I'm already on to the next thing",
-    ),
+    title: "Sticking with it",
+    prompt: "When you start something new for your health, which of these sound like you?",
+    items: [
+      { id: "l-90", category: "L", label: "I stick with a new habit for at least 90 days" },
+      { id: "l-track", category: "L", label: "I track how I feel over weeks and months, not just the first few days" },
+    ],
   },
 ];
 
 // ---------- Scoring ----------
 
-export type Answers = Record<string, number>;
+/** Question id → the item ids tapped (or [NONE_ID]). */
+export type Answers = Record<string, string[]>;
 
 export interface CategoryScore {
   id: string;
+  /** Items tapped in this category. */
   score: number;
+  /** Items in this category. */
   max: number;
-  /** 0–100 */
+  /** 0–100: share of items tapped. Load: higher = more exposure. Signal: higher = stronger. */
   pct: number;
 }
 
+const allItems = (part: PartId) => questions.filter((q) => q.part === part).flatMap((q) => q.items);
+
 function scoreCategory(part: PartId, id: string, answers: Answers): CategoryScore {
-  const qs = questions.filter((q) => q.part === part && q.category === id);
-  const score = qs.reduce((sum, q) => sum + (answers[q.id] ?? 0), 0);
-  const max = qs.length * 3;
-  return { id, score, max, pct: Math.round((score / max) * 100) };
+  const tapped = new Set(Object.values(answers).flat());
+  const items = allItems(part).filter((i) => i.category === id);
+  const score = items.filter((i) => tapped.has(i.id)).length;
+  return { id, score, max: items.length, pct: Math.round((score / items.length) * 100) };
 }
 
 export type LoadLevel = "Light" | "Moderate" | "Heavy";
 export type SignalLevel = "Strong" | "Fading" | "Faint";
 
-export const loadLevel = (pct: number): LoadLevel => (pct < 34 ? "Light" : pct < 67 ? "Moderate" : "Heavy");
+export const loadLevel = (pct: number): LoadLevel => (pct < 30 ? "Light" : pct < 60 ? "Moderate" : "Heavy");
 /** Signal strength percentage (100 = strongest). */
 export const signalLevel = (strengthPct: number): SignalLevel =>
   strengthPct >= 67 ? "Strong" : strengthPct >= 34 ? "Fading" : "Faint";
@@ -603,7 +351,7 @@ export function computeResults(answers: Answers): Results {
   const total = (xs: CategoryScore[]) => xs.reduce((a, x) => a + x.max, 0);
 
   const loadPct = Math.round((sum(load) / total(load)) * 100);
-  const strengthPct = 100 - Math.round((sum(signal) / total(signal)) * 100);
+  const strengthPct = Math.round((sum(signal) / total(signal)) * 100);
 
   const heavy = loadPct >= 50;
   const strong = strengthPct >= 50;
@@ -611,15 +359,15 @@ export function computeResults(answers: Answers): Results {
 
   // Two heaviest pillars that actually show exposure.
   const topPillars = [...load]
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.pct - a.pct)
     .filter((c) => c.score > 0)
     .slice(0, 2)
     .map((c) => pillars.find((p) => p.id === c.id)!);
 
   // Two weakest S.I.G.N.A.L. steps that show room to grow.
   const weakSteps = [...signal]
-    .sort((a, b) => b.score - a.score)
-    .filter((c) => c.score >= 2)
+    .sort((a, b) => a.pct - b.pct)
+    .filter((c) => c.pct < 67)
     .slice(0, 2)
     .map((c) => signalSteps.find((s) => s.id === c.id)!);
 
@@ -647,7 +395,7 @@ export function recommendProducts(results: Results): ProductRec[] {
   ];
   const byId = (xs: CategoryScore[], id: string) => xs.find((x) => x.id === id)!;
 
-  if (byId(results.signal, "S").score >= 3 && recs.length < 3) {
+  if (byId(results.signal, "S").pct <= 50 && recs.length < 3) {
     recs.push({
       name: "ASEA ENERGY",
       why: "Drink to move. Smooth, sustained fuel for your workout, workday, and everything after.",
@@ -658,11 +406,18 @@ export function recommendProducts(results: Results): ProductRec[] {
 
 // ---------- Book a call ----------
 
+/** Julie's Calendly page. Name and email are passed along so the booking form is pre-filled. */
+export const BOOK_A_CALL_URL = "https://calendly.com/julieh-hansenscalendar";
+
+// ---------- Lead capture ----------
+
 /**
- * PLACEHOLDER: paste Julie's booking link here (Calendly, AwesomeCRM, etc.).
- * While it's empty, the "Book a call" button shows a "coming soon" message.
+ * PLACEHOLDER: paste the AwesomeCRM inbound webhook URL here.
+ * When set, each finished quiz sends the person's name, email, phone and scores to it
+ * (as form fields), so Julie gets the contact and the results automatically.
+ * While it's empty, nothing is sent anywhere and people still see their results.
  */
-export const BOOK_A_CALL_URL = "";
+export const LEAD_WEBHOOK_URL = "";
 
 // ---------- What redox signaling molecules can do ----------
 // Every figure below comes from ASEA's own published material:

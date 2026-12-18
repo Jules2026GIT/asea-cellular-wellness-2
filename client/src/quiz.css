@@ -165,3 +165,18 @@
   .redox-stats, .redox-systems ul, .redox-callouts { grid-template-columns: 1fr; }
   .book-call { grid-template-columns: 1fr; padding: 36px 24px; }
 }
+
+/* Tap-all-that-apply questions */
+.quiz-hint { color: var(--muted-foreground, #5b6b82); font-size: 14px; font-weight: 700; margin: -8px 0 18px; }
+.quiz-option--check .quiz-option-dot { border-radius: 6px; }
+.quiz-option--none { border-style: dashed; color: var(--navy); }
+.quiz-actions .button[disabled] { cursor: not-allowed; opacity: .45; transform: none; }
+
+/* Lead form */
+.quiz-lede--dark { color: var(--ink); margin-bottom: 24px; }
+.lead-form { display: grid; gap: 16px; }
+.lead-form label { color: var(--navy); display: grid; font-size: 14px; font-weight: 800; gap: 6px; }
+.lead-form input { background: white; border: 1px solid var(--border); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; min-height: 52px; padding: 12px 16px; }
+.lead-form input:focus-visible { border-color: var(--signal); outline: 3px solid var(--ring); outline-offset: 1px; }
+.lead-optional { color: var(--muted-foreground, #5b6b82); font-weight: 600; }
+.lead-consent { color: var(--muted-foreground, #5b6b82); font-size: 13px; line-height: 1.5; margin: 0; }
